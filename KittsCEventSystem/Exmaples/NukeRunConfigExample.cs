@@ -1,4 +1,5 @@
-﻿using KittsCEventSystem.Features;
+﻿using InventorySystem.Items;
+using KittsCEventSystem.Features;
 using KittsCEventSystem.Features.CEvents;
 using KittsCEventSystem.Features.Models;
 using LabApi.Events.Arguments.WarheadEvents;

@@ -299,7 +299,6 @@ public static class CEventManager
     }
 
     /// <summary>
-    /// 
     /// Locks warhead, disables decon, pauses waves, locks doors, and cleans items.
     /// </summary>
     /// <param name="lockWarhead">Should setup lock the warhead.</param>
@@ -307,7 +306,7 @@ public static class CEventManager
     {
         if (lockWarhead) AlphaWarheadController.Singleton.IsLocked = true;
         Round.IsLocked = true;
-        DecontaminationController.Singleton.DecontaminationOverride = DecontaminationController.DecontaminationStatus.Disabled;
+        DecontaminationController.Singleton.DecontaminationOverride = DecontaminationStatus.Disabled;
         ServerConsole.FriendlyFire = false;
         ServerConfigSynchronizer.RefreshAllConfigs();
 
@@ -327,7 +326,7 @@ public static class CEventManager
     /// </summary>
     public static void EventCleanup()
     {
-        RoundRestart.InitiateRoundRestart();
+        RoundRestart.ServerRestartRound();
 
         Log.Debug("CEventManager.EventCleanup", null);
     }
