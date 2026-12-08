@@ -25,7 +25,7 @@
 		<Title>Kitts Custom Event System</Title>
 		<Description>KittsCEventSystem is a framework that makes adding event easy for SCP Secret Laboratory using LabAPI.</Description>
 		<Authors>Kittscloud</Authors>
-		<Version>0.1.5</Version>
+		<Version>0.1.6</Version>
 		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageLicenseFile>LICENSE</PackageLicenseFile>
