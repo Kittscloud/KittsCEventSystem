@@ -22,6 +22,11 @@ public abstract class CEvent : CustomEventsHandler
     public abstract int Id { get; }
 
     /// <summary>
+    /// Gets or sets the amount of player required to run the <see cref="CEvent"/>.
+    /// </summary>
+    public virtual int PlayersRequired { get; } = -1;
+
+    /// <summary>
     /// Condition for if the <see cref="CEvent"/> can be queued.
     /// </summary>
     public virtual bool CanQueue() => true;

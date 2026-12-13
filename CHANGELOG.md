@@ -1,5 +1,8 @@
 # KittsCEventSystem Changelog
 
+## Version 0.2.0-beta3
+- Fixed `PlayersRequired` - Forgot to actually add the code back.
+
 ## Version 0.2.0-beta2
 - Added `PlayersRequired` - Added back for personal purposes.
 

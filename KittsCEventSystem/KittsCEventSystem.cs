@@ -18,7 +18,7 @@ public class KittsCEventSystem : Plugin
     public override string Description { get; } = "";
     public override LoadPriority Priority { get; } = LoadPriority.Lowest;
 
-    public override Version Version { get; } = new("0.2.0-beta2");
+    public override Version Version { get; } = new("0.2.0-beta3");
     public override Version RequiredApiVersion { get; } = new(LabApiProperties.CompiledVersion);
 
     public static Config Config { get; set; }

@@ -1,5 +1,7 @@
 ﻿using KittsCEventSystem.Features.CEvents;
 using LabApi.Events.CustomHandlers;
+using LabApi.Features.Wrappers;
+using System.Linq;
 
 namespace KittsCEventSystem.Features;
 
@@ -28,7 +30,7 @@ internal class CEventsHandler : CustomEventsHandler
     {
         CEvent current = CEventManager.CurrentCEvent;
 
-        if (current != null && current.CanStart())
+        if (current != null && (current.CanStart() || current.PlayersRequired > Player.ReadyList.Count()))
         {
             CEventManager.SwitchCEvent(null);
 
