@@ -85,7 +85,7 @@ public class Test : CEvent
 | `CreateConfigFromArgs(ArraySegment<string>, out string)` | `CEventConfig`     | Create a config based on command arguments.                              |
 
 ### GlobalCEvent Class
-Works the same as a `CEvent` however the parameters are already set and configs don't get used if defined, they are only for puttint in override of events.
+Works the same as a `CEvent` however the parameters are already set and configs don't get used if defined, they are only for putting in override of events.
 
 ### CEventManager Class
 | Parameter / Method                                   | Type / Return Type            | Description                                                                 |

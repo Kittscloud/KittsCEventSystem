@@ -1,5 +1,8 @@
 # KittsCEventSystem Changelog
 
+## Version 0.2.0-beta2
+- Added `PlayersRequired` - Added back for personal purposes.
+
 ## Version 0.2.0-beta1
 - Added `CanQueue` - Condition check for if CEvent can be queued.
 - Added `CanStart` - Condition check for if CEvent can start.
