@@ -28,4 +28,4 @@ using System.Runtime.InteropServices;
 //      Fix Version
 //      Pre-Release Version
 //
-[assembly: AssemblyInformationalVersion("0.2.0-beta3")]
+[assembly: AssemblyInformationalVersion("0.2.0-beta4")]

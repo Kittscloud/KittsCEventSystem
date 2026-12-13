@@ -1,5 +1,8 @@
 # KittsCEventSystem Changelog
 
+## Version 0.2.0-beta4
+- Fixed `Version` - Fixed version string.
+- 
 ## Version 0.2.0-beta3
 - Fixed `PlayersRequired` - Forgot to actually add the code back.
 
