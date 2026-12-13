@@ -1,7 +1,5 @@
 ﻿using KittsCEventSystem.Features.CEvents;
 using LabApi.Events.CustomHandlers;
-using LabApi.Features.Wrappers;
-using System.Linq;
 
 namespace KittsCEventSystem.Features;
 
@@ -30,11 +28,11 @@ internal class CEventsHandler : CustomEventsHandler
     {
         CEvent current = CEventManager.CurrentCEvent;
 
-        if (current != null && current.PlayersRequired > Player.ReadyList.Count())
+        if (current != null && current.CanStart())
         {
             CEventManager.SwitchCEvent(null);
 
-            Log.Warn("CEventsHandler.OnServerRoundStarted", $"{current.Name} ({current.Id}) could not run because there were not enough players ({Player.ReadyList.Count()}/{current.PlayersRequired})");
+            Log.Warn("CEventsHandler.OnServerRoundStarted", $"{current.Name} ({current.Id}) could not run, reason: {current.CannotStartReason}");
         }
     }
 }

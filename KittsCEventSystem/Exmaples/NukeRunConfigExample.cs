@@ -22,7 +22,8 @@ internal class NukeRunConfigExample : CEvent
     public override string Name { get; } = "Nuke Run Config Exmaple";
     public override string Description { get; } = "Players will run to the exit from the d-class cells while nuke goes off. And you can config what they get.";
     public override int Id { get; } = 2;
-    public override int PlayersRequired { get; } = -1;
+    public override bool CanQueue() => Player.ReadyList.Count() >= 1;
+    public override bool CanStart() => Player.ReadyList.Count() >= 1;
 
     // First you must create your config of what you want to be congifurable
     // In this case we will be making the amount of medkits and colas congifurable

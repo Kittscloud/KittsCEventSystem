@@ -21,8 +21,10 @@ internal class NukeRunExample : CEvent
     // The id must be unique and is used to run an event
     public override int Id { get; } = 1;
 
-    // Setting the required players to -1 or removing it means it does not matter
-    public override int PlayersRequired { get; } = -1;
+    // Conditions for whether the event can be queued and if it can start.
+    // Since there only needs to be one player this isn't really needed.
+    public override bool CanQueue() => Player.ReadyList.Count() >= 1;
+    public override bool CanStart() => Player.ReadyList.Count() >= 1;
 
     // So, to explain it in an easy way, you inherit the CEvent class which then gives you access
     // to all event in the game, simply type public override and see all the events

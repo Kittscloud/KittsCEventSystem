@@ -112,13 +112,18 @@ internal sealed class QueueCEventCommand : ICommand
         CEventConfig config = baseEvent.CreateConfigFromArgs(configArgs, out string error);
         if (!string.IsNullOrEmpty(error))
         {
-            response =
-                $"<color=orange>Usage: ceventqueue <eventId|null> {baseEvent.Config.Usage} [runIn] [position]</color>\n{error}";
+            response = $"<color=orange>Usage: ceventqueue <eventId|null> {baseEvent.Config.Usage} [runIn] [position]</color>\n{error}";
             return false;
         }
 
         CEvent instance = (CEvent)Activator.CreateInstance(baseEvent.GetType());
         instance.Config = config ?? baseEvent.Config;
+
+        if (!instance.CanQueue())
+        {
+            response = $"<color=red>CEvent {instance.Name} cannot be queued, reason: {instance.CannotQueueReason}</color>";
+            return false;
+        }
 
         CEventManager.QueueCEvent(instance, runIn, position);
 

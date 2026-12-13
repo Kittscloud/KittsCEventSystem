@@ -22,9 +22,26 @@ public abstract class CEvent : CustomEventsHandler
     public abstract int Id { get; }
 
     /// <summary>
-    /// Gets or sets the amount of player required to run the <see cref="CEvent"/>.
+    /// Condition for if the <see cref="CEvent"/> can be queued.
     /// </summary>
-    public virtual int PlayersRequired { get; } = -1;
+    public virtual bool CanQueue() => true;
+
+    /// <summary>
+    /// Reason if <see cref="CEvent"/> cannot queue.
+    /// </summary>
+    public virtual string CannotQueueReason =>
+        "Requirements not met.";
+
+    /// <summary>
+    /// Condition for if the <see cref="CEvent"/> start.
+    /// </summary>
+    public virtual bool CanStart() => true;
+
+    /// <summary>
+    /// Reason if <see cref="CEvent"/> cannot start.
+    /// </summary>
+    public virtual string CannotStartReason =>
+        "Requirements not met.";
 
     /// <summary>
     /// Should the <see cref="CEvent"/> be registered in <see cref="CEventManager.RegisteredCEvents"/>.

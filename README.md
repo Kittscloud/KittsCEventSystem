@@ -88,32 +88,43 @@ public class Test : CEvent
 Works the same as a `CEvent` however the parameters are already set and configs don't get used if defined, they are only for puttint in override of events.
 
 ### CEventManager Class
-| Parameter / Method                                | Type / Return Type            | Description                                                                 |
-|---------------------------------------------------|-------------------------------|-----------------------------------------------------------------------------|
-| `RegisteredCEvents`                               | `IReadOnlyList<CEvent>`       | Contains all registered `CEvents`.                                          |
-| `RegisteredGlobalCEvents`                         | `IReadOnlyList<GlobalCEvent>` | Contains all registered `GlobalCEvents`.                                    |
-| `QueuedCEvents`                                   | `Queue<CEvent>`               | Contains queued `CEvents`.                                                  |
-| `CurrentCEvent`                                   | `CEvent`                      | Current running `CEvents`.                                                  |
-| `RegisterAllEvents()`                             | `void`                        | Register events in `Assembly.GetCallingAssembly`.                           |
-| `Register(Assembly)`                              | `void`                        | Register all events in target `Assembly`.                                   |
-| `Register(CEvent)`                                | `void`                        | Register a `CEvent`.                                                        |
-| `Unregister(CEvent)`                              | `void`                        | Unregister a `CEvent`.                                                      |
-| `UnregisterAllEvents()`                           | `void`                        | Unregister all `CEvents`.                                                   |
-| `QueueCEvent(CEvent, int, int)`                   | `Menu`                        | Queue a new `CEvent` to run.                                                |
-| `StopCurrentEvent()`                              | `void`                        | Stop the current `CEvent`.                                                  |
-| `SwitchCEvent(CEvent)`                            | `void`                        | Switches the `CurrentCEvent` with a new `CEvent`.                           |
-| `EventSetup()`                                    | `void`                        | Locks warhead, disables decon, pauses waves, locks doors, and cleans items. |
-| `EventCleanup()`                                  | `void`                        | Stop the current `CEvent`.                                                  |
-| `CleanupItems()`                                  | `void`                        | Removes all ragdolls and items from the scene.                              |
-| `TeleportToDoor(IReadOnlyList<Player>, DoorName)` | `void`                        | Teleports multiple players to a specific door.                              |
-| `TeleportToDoor(Player, DoorName)`                | `void`                        | Teleports a single player to a specific door.                               |
-| `LockAllDoors()`                                  | `void`                        | Locks all doors and elevators.                                              |
-| `UnlockAllDoors()`                                | `void`                        | Unlocks all doors and elevators.                                            |
-| `Unlock(FacilityZone)`                            | `void`                        | Unlocks all doors in a given zone.                                          |
-| `SetMaxAmmo(Player)`                              | `void`                        | Sets the player's ammo to max values.                                       |
-| `SpawnWave(SpawnWaveType)`                        | `void`                        | Spawns a wave of the specified type.                                        |
-| `PauseAllWaves()`                                 | `void`                        | Pauses all waves.                                                           |
-| `UnpauseAllWaves()`                               | `void`                        | Resets timers and unpauses all waves.                                       |
+| Parameter / Method                                   | Type / Return Type            | Description                                                                 |
+|------------------------------------------------------|-------------------------------|-----------------------------------------------------------------------------|
+| `RegisteredCEvents`                                  | `IReadOnlyList<CEvent>`       | Contains all registered `CEvents`.                                          |
+| `RegisteredGlobalCEvents`                            | `IReadOnlyList<GlobalCEvent>` | Contains all registered `GlobalCEvents`.                                    |
+| `QueuedCEvents`                                      | `Queue<CEvent>`               | Contains queued `CEvents`.                                                  |
+| `CurrentCEvent`                                      | `CEvent`                      | Current running `CEvents`.                                                  |
+| `RegisterAllEvents()`                                | `void`                        | Register events in `Assembly.GetCallingAssembly`.                           |
+| `Register(Assembly)`                                 | `void`                        | Register all events in target `Assembly`.                                   |
+| `Register(CEvent)`                                   | `void`                        | Register a `CEvent`.                                                        |
+| `Unregister(CEvent)`                                 | `void`                        | Unregister a `CEvent`.                                                      |
+| `UnregisterAllEvents()`                              | `void`                        | Unregister all `CEvents`.                                                   |
+| `QueueCEvent(CEvent, int, int)`                      | `Menu`                        | Queue a new `CEvent` to run.                                                |
+| `StopCurrentEvent()`                                 | `void`                        | Stop the current `CEvent`.                                                  |
+| `SwitchCEvent(CEvent)`                               | `void`                        | Switches the `CurrentCEvent` with a new `CEvent`.                           |
+| `EventSetup()`                                       | `void`                        | Locks warhead, disables decon, pauses waves, locks doors, and cleans items. |
+| `EventCleanup()`                                     | `void`                        | Stop the current `CEvent`.                                                  |
+| `CleanupItems()`                                     | `void`                        | Removes all ragdolls and items from the scene.                              |
+| `ClearPlayerItems(IReadOnlyList<Player>)`            | `void`                        | Removes all items from multiple players.                                    |
+| `GetAlivePlayers()`                                  | `IReadOnlyList<Player>`       | Gets all alive players.                                                     |
+| `GetPlayersByRole(RoleTypeId)`                       | `IReadOnlyList<Player>`       | Gets all players with a specific role.                                      |
+| `GiveItemToPlayers(IReadOnlyList<Player>, ItemType)` | `void`                        | Gives an item to multiple players.                                          |
+| `HealPlayers(IReadOnlyList<Player>, float)`          | `void`                        | Heals multiple players.                                                     |
+| `KillPlayers(IReadOnlyList<Player>)`                 | `void`                        | Kills multiple players.                                                     |
+| `LockAllDoors()`                                     | `void`                        | Locks all doors and elevators.                                              |
+| `LockZone(FacilityZone)`                             | `void`                        | Locks all doors in a specific zone.                                         |
+| `PauseAllWaves()`                                    | `void`                        | Pauses all waves.                                                           |
+| `SetGodMode(IReadOnlyList<Player>, bool)`            | `void`                        | Enables or disables god mode for multiple players.                          |
+| `SetMaxAmmo(Player)`                                 | `void`                        | Sets the player's ammo to max values.                                       |
+| `SetMaxAmmo(IReadOnlyList<Player>)`                  | `void`                        | Sets the maximum ammo for multiple players.                                 |
+| `SetPlayers(IReadOnlyList<Player>, float)`           | `void`                        | Sets multiple players' health.                                              |
+| `SpawnWave(SpawnWaveType)`                           | `void`                        | Spawns a wave of the specified type.                                        |
+| `TeleportToDoor(Player, DoorName)`                   | `void`                        | Teleports a single player to a specific door.                               |
+| `TeleportToDoor(IReadOnlyList<Player>, DoorName)`    | `void`                        | Teleports multiple players to a specific door.                              |
+| `Unlock(FacilityZone)`                               | `void`                        | Unlocks all doors in a given zone.                                          |
+| `UnlockAllDoors()`                                   | `void`                        | Unlocks all doors and elevators.                                            |
+| `UnlockZone(FacilityZone)`                           | `void`                        | Unlocks all doors in a specific zone.                                       |
+| `UnpauseAllWaves()`                                  | `void`                        | Resets timers and unpauses all waves.                                       |
 
 You can look at the [`Examples`](https://github.com/Kittscloud/KittsCEventSystem/tree/main/KittsCEventSystem/Examples) folder to get a better idea of how to create a `CEvent`, `CEvent` with a config and a `GlobalCEvent`.
 

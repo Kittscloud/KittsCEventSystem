@@ -1,12 +1,14 @@
 ﻿using InventorySystem.Items;
 using InventorySystem.Items.Pickups;
 using KittsCEventSystem.Exmaples;
+using KittsCEventSystem.Features.Models;
 using LabApi.Events.CustomHandlers;
 using LabApi.Features.Enums;
 using LabApi.Features.Wrappers;
 using LightContainmentZoneDecontamination;
 using MapGeneration;
 using Mirror;
+using PlayerRoles;
 using PlayerRoles.Ragdolls;
 using Respawning;
 using Respawning.Waves;
@@ -289,15 +291,7 @@ public static class CEventManager
     }
     #endregion
 
-    #region Misc Utils
-    public enum SpawnWaveType
-    {
-        MTFWave,
-        ChaosWave,
-        MTFMiniWave,
-        ChaosMiniWave
-    }
-
+    #region Event Utils
     /// <summary>
     /// Locks warhead, disables decon, pauses waves, locks doors, and cleans items.
     /// </summary>
@@ -330,21 +324,97 @@ public static class CEventManager
 
         Log.Debug("CEventManager.EventCleanup", null);
     }
+    #endregion
+
+    #region Player Utils
+    /// <summary>
+    /// Sets multiple players' health.
+    /// </summary>
+    /// <param name="players">Players to set.</param>
+    /// <param name="amount">Amount to set to.</param>
+    public static void SetPlayers(this IReadOnlyList<Player> players, float amount = 100f)
+    {
+        foreach (Player player in players)
+            player.Health = amount;
+
+        Log.Debug("CEventManager.SetHealthPlayers", "");
+    }
 
     /// <summary>
-    /// Removes all ragdolls and items from the scene.
+    /// Heals multiple players.
     /// </summary>
-    public static void CleanupItems()
+    /// <param name="players">Players to heal.</param>
+    /// <param name="amount">Amount to heal.</param>
+    public static void HealPlayers(this IReadOnlyList<Player> players, float amount = 100f)
     {
-        BasicRagdoll[] ragdollsArray = UnityEngine.Object.FindObjectsByType<BasicRagdoll>(FindObjectsSortMode.None);
-        foreach (BasicRagdoll ragdoll in ragdollsArray)
-            NetworkServer.Destroy(ragdoll.gameObject);
+        foreach (Player player in players)
+            player.Heal(amount);
 
-        ItemPickupBase[] itemsArray = UnityEngine.Object.FindObjectsByType<ItemPickupBase>(FindObjectsSortMode.None);
-        foreach (ItemPickupBase item in itemsArray)
-            NetworkServer.Destroy(item.gameObject);
+        Log.Debug("CEventManager.HealPlayers", "");
+    }
 
-        Log.Debug("CEventManager.CleanupItems", null);
+    /// <summary>
+    /// Kills multiple players.
+    /// </summary>
+    /// <param name="players">Players to kill.</param>
+    public static void KillPlayers(this IReadOnlyList<Player> players)
+    {
+        foreach (Player player in players)
+            player.Kill();
+
+        Log.Debug("CEventManager.KillPlayers", "");
+    }
+
+    /// <summary>
+    /// Gets all alive players.
+    /// </summary>
+    /// <returns>List of alive players.</returns>
+    public static IReadOnlyList<Player> GetAlivePlayers()
+    {
+        IReadOnlyList<Player> players = [.. Player.List.Where(p => p.IsAlive)];
+
+        Log.Debug("CEventManager.GetAlivePlayers", players.Count.ToString());
+
+        return players;
+    }
+
+    /// <summary>
+    /// Gets all players with a specific role.
+    /// </summary>
+    /// <param name="role">Role to filter by.</param>
+    /// <returns>List of players.</returns>
+    public static IReadOnlyList<Player> GetPlayersByRole(RoleTypeId role)
+    {
+        IReadOnlyList<Player> players = [.. Player.List.Where(p => p.Role == role)];
+
+        Log.Debug("CEventManager.GetPlayersByRole", role.ToString());
+
+        return players;
+    }
+
+    /// <summary>
+    /// Teleports a single player to a specific door.
+    /// </summary>
+    /// <param name="player">Player to teleport.</param>
+    /// <param name="doorName">Target door.</param>
+    public static void TeleportToDoor(this Player player, DoorName doorName)
+    {
+        Door door = Door.List.FirstOrDefault(d => d.DoorName == doorName);
+
+        if (door == null)
+        {
+            Log.Debug("CEventManager.TeleportToDoor", $"Door not found: {doorName}");
+            return;
+        }
+
+        Transform transform = door.Transform;
+
+        Vector3 vector = transform.position + Vector3.up;
+        vector += transform.forward * 0.35f;
+
+        player.Position = vector;
+
+        Log.Debug("CEventManager.TeleportToDoor", $"{player} {doorName}");
     }
 
     /// <summary>
@@ -361,22 +431,77 @@ public static class CEventManager
     }
 
     /// <summary>
-    /// Teleports a single player to a specific door.
+    /// Enables or disables god mode for multiple players.
     /// </summary>
-    /// <param name="player">Player to teleport.</param>
-    /// <param name="doorName">Target door.</param>
-    public static void TeleportToDoor(this Player player, DoorName doorName)
+    /// <param name="players">Players to modify.</param>
+    /// <param name="enabled">Whether god mode should be enabled.</param>
+    public static void SetGodMode(this IReadOnlyList<Player> players, bool enabled = true)
     {
-        Transform tranform = Door.List.FirstOrDefault(d => d.DoorName == doorName).Transform;
+        foreach (Player player in players)
+            player.IsGodModeEnabled = enabled;
 
-        Vector3 vector = tranform.position + Vector3.up;
-        vector += tranform.forward * 0.35f;
-
-        player.Position = vector;
-
-        Log.Debug("CEventManager.TeleportToDoor", $"{player} {doorName}");
+        Log.Debug("CEventManager.SetGodMode", "");
     }
 
+    /// <summary>
+    /// Sets the maximum ammo for multiple players.
+    /// </summary>
+    /// <param name="players">Players to modify.</param>
+    public static void SetMaxAmmo(this IReadOnlyList<Player> players)
+    {
+        foreach (Player player in players)
+            player.SetMaxAmmo();
+
+        Log.Debug("CEventManager.SetMaxAmmoPlayers", "");
+    }
+    #endregion
+
+    #region Item Utils
+    /// <summary>
+    /// Removes all ragdolls and items from the scene.
+    /// </summary>
+    public static void CleanupItems()
+    {
+        BasicRagdoll[] ragdollsArray = UnityEngine.Object.FindObjectsByType<BasicRagdoll>();
+
+        foreach (BasicRagdoll ragdoll in ragdollsArray)
+            NetworkServer.Destroy(ragdoll.gameObject);
+
+        ItemPickupBase[] itemsArray = UnityEngine.Object.FindObjectsByType<ItemPickupBase>();
+
+        foreach (ItemPickupBase item in itemsArray)
+            NetworkServer.Destroy(item.gameObject);
+
+        Log.Debug("CEventManager.CleanupItems", "");
+    }
+
+    /// <summary>
+    /// Removes all items from multiple players.
+    /// </summary>
+    /// <param name="players">Players to clear.</param>
+    public static void ClearPlayerItems(this IReadOnlyList<Player> players)
+    {
+        foreach (Player player in players)
+            player.ClearInventory();
+
+        Log.Debug("CEventManager.ClearPlayerItems", "");
+    }
+
+    /// <summary>
+    /// Gives an item to multiple players.
+    /// </summary>
+    /// <param name="players">Players to give the item to.</param>
+    /// <param name="itemType">Item to give.</param>
+    public static void GiveItemToPlayers(this IReadOnlyList<Player> players, ItemType itemType)
+    {
+        foreach (Player player in players)
+            player.AddItem(itemType);
+
+        Log.Debug("CEventManager.GiveItemToPlayers", itemType.ToString());
+    }
+    #endregion
+
+    #region Door Utils
     /// <summary>
     /// Locks all doors and elevators.
     /// </summary>
@@ -390,7 +515,8 @@ public static class CEventManager
         }
 
         Elevator.LockAll();
-        Log.Debug("CEventManager.LockAllDoors", null);
+
+        Log.Debug("CEventManager.LockAllDoors", "");
     }
 
     /// <summary>
@@ -405,7 +531,8 @@ public static class CEventManager
         }
 
         Elevator.UnlockAll();
-        Log.Debug("CEventManager.UnlockAllDoors", null);
+
+        Log.Debug("CEventManager.UnlockAllDoors", "");
     }
 
     /// <summary>
@@ -416,15 +543,19 @@ public static class CEventManager
     {
         switch (zone)
         {
-            case FacilityZone.None: UnlockAllDoors(); break;
+            case FacilityZone.None:
+                UnlockAllDoors();
+                break;
+
             case FacilityZone.Surface:
                 foreach (Door door in Door.List)
                     if (door.DoorName is DoorName.SurfaceGate or
-                            DoorName.SurfaceNuke or
-                            DoorName.SurfaceEscapePrimary or
-                            DoorName.None)
+                        DoorName.SurfaceNuke or
+                        DoorName.SurfaceEscapePrimary or
+                        DoorName.None)
                         door.IsLocked = false;
                 break;
+
             case FacilityZone.Entrance:
                 foreach (Door door in Door.List)
                 {
@@ -432,39 +563,40 @@ public static class CEventManager
                         door.IsLocked = false;
 
                     if (door.DoorName is DoorName.EzGateA or
-                            DoorName.EzGateB or
-                            DoorName.EzIntercom)
+                        DoorName.EzGateB or
+                        DoorName.EzIntercom)
                         door.IsOpened = true;
                 }
                 break;
+
             case FacilityZone.HeavyContainment:
                 foreach (Door door in Door.List)
                 {
                     if (door.DoorName is DoorName.None or
-                            DoorName.HczHidLower or
-                            DoorName.HczHidUpper)
+                        DoorName.HczHidLower or
+                        DoorName.HczHidUpper)
                         door.IsLocked = false;
 
                     if (door.DoorName is DoorName.HczHidChamber or
-                            DoorName.HczArmory or
-                            DoorName.Hcz049Armory or
-                            DoorName.Hcz079FirstGate or
-                            DoorName.Hcz096 or
-                            DoorName.Hcz049Armory)
+                        DoorName.HczArmory or
+                        DoorName.Hcz049Armory or
+                        DoorName.Hcz079FirstGate or
+                        DoorName.Hcz096)
                         door.IsOpened = true;
-
-                    Elevator.UnlockAll();
                 }
+
+                Elevator.UnlockAll();
                 break;
+
             case FacilityZone.LightContainment:
                 foreach (Door door in Door.List)
                 {
                     if (door.DoorName is DoorName.None or
-                            DoorName.LczGr18Gate or
-                            DoorName.LczGr18Inner or
-                            DoorName.Lcz173Armory or
-                            DoorName.Lcz173Gate or
-                            DoorName.Lcz173Connector)
+                        DoorName.LczGr18Gate or
+                        DoorName.LczGr18Inner or
+                        DoorName.Lcz173Armory or
+                        DoorName.Lcz173Gate or
+                        DoorName.Lcz173Connector)
                         door.IsLocked = false;
 
                     if (door.DoorName is DoorName.LczArmory)
@@ -473,9 +605,96 @@ public static class CEventManager
                 break;
         }
 
-        Log.Debug("CEventManager.Unlock", zone);
+        Log.Debug("CEventManager.Unlock", zone.ToString());
+    }
+    #endregion
+
+    #region Facility Utils
+    /// <summary>
+    /// Locks all doors in a specific zone.
+    /// </summary>
+    /// <param name="zone">Zone to lock.</param>
+    public static void LockZone(FacilityZone zone)
+    {
+        foreach (Door door in Door.List)
+        {
+            if (door.Zone != zone)
+                continue;
+
+            door.IsOpened = false;
+            door.IsLocked = true;
+            door.Base.Update();
+        }
+
+        Log.Debug("CEventManager.LockZone", zone.ToString());
     }
 
+    /// <summary>
+    /// Unlocks all doors in a specific zone.
+    /// </summary>
+    /// <param name="zone">Zone to unlock.</param>
+    public static void UnlockZone(FacilityZone zone)
+    {
+        foreach (Door door in Door.List)
+        {
+            if (door.Zone != zone)
+                continue;
+
+            door.IsLocked = false;
+            door.Base.Update();
+        }
+
+        Log.Debug("CEventManager.UnlockZone", zone.ToString());
+    }
+
+    #endregion
+
+    #region Wave Utils
+    /// <summary>
+    /// Spawns a wave of the specified type.
+    /// </summary>
+    /// <param name="waveType">Type of wave.</param>
+    public static void SpawnWave(SpawnWaveType waveType)
+    {
+        SpawnableWaveBase wave = waveType switch
+        {
+            SpawnWaveType.MTFWave => WaveManager.Waves.ElementAt(0),
+            SpawnWaveType.ChaosWave => WaveManager.Waves.ElementAt(1),
+            SpawnWaveType.MTFMiniWave => WaveManager.Waves.ElementAt(2),
+            SpawnWaveType.ChaosMiniWave => WaveManager.Waves.ElementAt(3),
+            _ => throw new ArgumentOutOfRangeException(nameof(waveType), waveType, null)
+        };
+
+        WaveManager.Spawn(wave);
+
+        Log.Debug("CEventManager.SpawnWave", waveType.ToString());
+    }
+
+    /// <summary>
+    /// Pauses all waves.
+    /// </summary>
+    public static void PauseAllWaves()
+    {
+        foreach (TimeBasedWave wave in WaveManager.Waves.Cast<TimeBasedWave>())
+            wave.Timer.Pause(float.PositiveInfinity);
+
+        Log.Debug("CEventManager.PauseAllWaves", "");
+    }
+
+    /// <summary>
+    /// Resets timers and unpauses all waves.
+    /// </summary>
+    public static void UnpauseAllWaves()
+    {
+        foreach (SpawnableWaveBase wave in WaveManager.Waves)
+            if (wave is TimeBasedWave timeWave)
+                timeWave.Timer.Reset();
+
+        Log.Debug("CEventManager.UnpauseAllWaves", "");
+    }
+    #endregion
+
+    #region Ammo Utils
     /// <summary>
     /// Sets the player's ammo to max values.
     /// </summary>
@@ -503,6 +722,7 @@ public static class CEventManager
                         maxAmmo[ItemType.Ammo44cal] = 18;
                         maxAmmo[ItemType.Ammo12gauge] = 14;
                         break;
+
                     case ItemType.ArmorCombat:
                         maxAmmo[ItemType.Ammo9x19] = 70;
                         maxAmmo[ItemType.Ammo556x45] = 120;
@@ -510,6 +730,7 @@ public static class CEventManager
                         maxAmmo[ItemType.Ammo44cal] = 48;
                         maxAmmo[ItemType.Ammo12gauge] = 54;
                         break;
+
                     case ItemType.ArmorHeavy:
                         maxAmmo[ItemType.Ammo9x19] = 210;
                         maxAmmo[ItemType.Ammo556x45] = 200;
@@ -518,55 +739,14 @@ public static class CEventManager
                         maxAmmo[ItemType.Ammo12gauge] = 74;
                         break;
                 }
+
                 break;
             }
 
         foreach (KeyValuePair<ItemType, ushort> ammo in maxAmmo)
             player.SetAmmo(ammo.Key, ammo.Value);
 
-        Log.Debug("PlayerUtils.SetMaxAmmo", player.DisplayName);
-    }
-
-    /// <summary>
-    /// Spawns a wave of the specified type.
-    /// </summary>
-    /// <param name="waveType">Type of wave.</param>
-    public static void SpawnWave(SpawnWaveType waveType)
-    {
-        SpawnableWaveBase wave = waveType switch
-        {
-            SpawnWaveType.MTFWave => WaveManager.Waves.ElementAt(0),
-            SpawnWaveType.ChaosWave => WaveManager.Waves.ElementAt(1),
-            SpawnWaveType.MTFMiniWave => WaveManager.Waves.ElementAt(2),
-            SpawnWaveType.ChaosMiniWave => WaveManager.Waves.ElementAt(3),
-            _ => throw new ArgumentOutOfRangeException(nameof(waveType), waveType, null)
-        };
-
-        WaveManager.Spawn(wave);
-        Log.Debug("CEventManager.SpawnWave", null);
-    }
-
-    /// <summary>
-    /// Pauses all waves.
-    /// </summary>
-    public static void PauseAllWaves()
-    {
-        foreach (TimeBasedWave wave in WaveManager.Waves.Cast<TimeBasedWave>())
-            wave.Timer.Pause(float.PositiveInfinity);
-
-        Log.Debug("CEventManager.PauseAllWaves", null);
-    }
-
-    /// <summary>
-    /// Resets timers and unpauses all waves.
-    /// </summary>
-    public static void UnpauseAllWaves()
-    {
-        foreach (SpawnableWaveBase wave in WaveManager.Waves)
-            if (wave is TimeBasedWave timeWave)
-                timeWave.Timer.Reset();
-
-        Log.Debug("CEventManager.UnpauseAllWaves", null);
+        Log.Debug("CEventManager.SetMaxAmmo", player.DisplayName);
     }
     #endregion
 }
